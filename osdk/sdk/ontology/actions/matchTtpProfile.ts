@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace matchTtpProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidenceBand: {
-      displayName: 'ConfidenceBand';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,8 +29,8 @@ export namespace matchTtpProfile {
       nullable: false;
       type: 'boolean';
     };
-    evidenceId: {
-      displayName: 'EvidenceId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -47,11 +47,23 @@ export namespace matchTtpProfile {
       nullable: false;
       type: 'string';
     };
-    lastReviewed: {
-      displayName: 'LastReviewed';
+    isBaseline: {
+      displayName: 'IsBaseline';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    lastUpdatedAt: {
+      displayName: 'LastUpdatedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     profileId: {
       displayName: 'ProfileId';
@@ -63,6 +75,12 @@ export namespace matchTtpProfile {
       displayName: 'ProfileName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     techniqueCount: {
@@ -86,26 +104,32 @@ export namespace matchTtpProfile {
   };
 
   /**
-   * Evaluates coherence between observed actor activity and a known TTP profile.
+   * Initiates coherence matching of an actor against a TTP profile.
    */
   export interface Params {
-    readonly confidenceBand: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evidenceId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastReviewed?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isBaseline?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly lastUpdatedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly profileId: ActionParam.PrimitiveType<'string'>;
 
     readonly profileName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly techniqueCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +141,7 @@ export namespace matchTtpProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluates coherence between observed actor activity and a known TTP profile.
+     * Initiates coherence matching of an actor against a TTP profile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: matchTtpProfile.Params,
@@ -132,21 +156,24 @@ export namespace matchTtpProfile {
 }
 
 /**
- * Evaluates coherence between observed actor activity and a known TTP profile.
+ * Initiates coherence matching of an actor against a TTP profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} confidenceBand
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [evidenceId]
+ * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastReviewed]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isBaseline]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastUpdatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} profileId
  * @param {ActionParam.PrimitiveType<"string">} profileName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} techniqueCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace matchTtpProfile {
 export interface matchTtpProfile extends ActionDefinition<matchTtpProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'matchTtpProfile';
-    description: 'Evaluates coherence between observed actor activity and a known TTP profile.';
+    description: 'Initiates coherence matching of an actor against a TTP profile.';
     displayName: 'Match TTP Profile';
     modifiedEntities: {
       TtpProfile: {

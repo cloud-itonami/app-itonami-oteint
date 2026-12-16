@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EvidenceRecord } from './EvidenceRecord.js';
+import type { AttributionActor } from './AttributionActor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,33 @@ import type {
 
 export namespace TtpProfile {
   export type PropertyKeys =
-    | 'confidenceBand'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'evidenceId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastReviewed'
+    | 'isBaseline'
+    | 'lastUpdatedAt'
+    | 'ontologyVerificationState'
     | 'profileId'
     | 'profileName'
+    | 'repositoryAnchorId'
     | 'techniqueCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly supportingEvidence: $SingleLinkAccessor<EvidenceRecord>;
+    readonly matchedActor: $SingleLinkAccessor<AttributionActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceBand'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceBand: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +59,9 @@ export namespace TtpProfile {
     /**
      *   property status: active
      *
-     *   display name: 'EvidenceId'
+     *   display name: 'EntityId'
      */
-    readonly evidenceId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +77,21 @@ export namespace TtpProfile {
     /**
      *   property status: active
      *
-     *   display name: 'LastReviewed'
+     *   display name: 'IsBaseline'
      */
-    readonly lastReviewed: $PropType['timestamp'] | undefined;
+    readonly isBaseline: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastUpdatedAt'
+     */
+    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,6 +104,12 @@ export namespace TtpProfile {
      *   display name: 'ProfileName'
      */
     readonly profileName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface TtpProfile extends $ObjectTypeDefinition {
     strictProps: TtpProfile.StrictProps;
     requiredProps: 'profileId';
     apiName: 'TtpProfile';
-    description: 'A known threat-actor behavior profile used for coherence matching against observed activity.';
+    description: 'A known threat actor tactic-technique-procedure profile used for coherence matching.';
     displayName: 'TTP Profile';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface TtpProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      supportingEvidence: $ObjectMetadata.Link<EvidenceRecord, false>;
+      matchedActor: $ObjectMetadata.Link<AttributionActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'profileId';
@@ -161,9 +182,9 @@ export interface TtpProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceBand'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceBand: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +200,9 @@ export interface TtpProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvidenceId'
+       *   display name: 'EntityId'
        */
-      evidenceId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +218,21 @@ export interface TtpProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastReviewed'
+       *   display name: 'IsBaseline'
        */
-      lastReviewed: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isBaseline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastUpdatedAt'
+       */
+      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +245,12 @@ export interface TtpProfile extends $ObjectTypeDefinition {
        *   display name: 'ProfileName'
        */
       profileName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

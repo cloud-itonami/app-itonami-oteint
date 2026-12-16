@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateSuspicionLevel {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -19,12 +25,6 @@ export namespace updateSuspicionLevel {
     };
     currentLevel: {
       displayName: 'CurrentLevel';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    decayRate: {
-      displayName: 'DecayRate';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -59,8 +59,32 @@ export namespace updateSuspicionLevel {
       nullable: false;
       type: 'double';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    isThresholdBreached: {
+      displayName: 'IsThresholdBreached';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    outflowRate: {
+      displayName: 'OutflowRate';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotAt: {
+      displayName: 'SnapshotAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -86,14 +110,14 @@ export namespace updateSuspicionLevel {
   };
 
   /**
-   * Recalculates the suspicion stock level by applying inflow and decay flows for the current tick.
+   * Applies inflow or outflow to the suspicion stock and recalculates the level.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly currentLevel: ActionParam.PrimitiveType<'double'>;
-
-    readonly decayRate: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,7 +129,15 @@ export namespace updateSuspicionLevel {
 
     readonly inflowRate: ActionParam.PrimitiveType<'double'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isThresholdBreached?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly outflowRate: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly stockId: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace updateSuspicionLevel {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recalculates the suspicion stock level by applying inflow and decay flows for the current tick.
+     * Applies inflow or outflow to the suspicion stock and recalculates the level.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateSuspicionLevel.Params,
@@ -132,21 +164,25 @@ export namespace updateSuspicionLevel {
 }
 
 /**
- * Recalculates the suspicion stock level by applying inflow and decay flows for the current tick.
+ * Applies inflow or outflow to the suspicion stock and recalculates the level.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"double">} currentLevel
- * @param {ActionParam.PrimitiveType<"double">} decayRate
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"double">} inflowRate
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isThresholdBreached]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} outflowRate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [snapshotAt]
  * @param {ActionParam.PrimitiveType<"string">} stockId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace updateSuspicionLevel {
 export interface updateSuspicionLevel extends ActionDefinition<updateSuspicionLevel.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateSuspicionLevel';
-    description: 'Recalculates the suspicion stock level by applying inflow and decay flows for the current tick.';
+    description: 'Applies inflow or outflow to the suspicion stock and recalculates the level.';
     displayName: 'Update Suspicion Level';
     modifiedEntities: {
       SuspicionStock: {

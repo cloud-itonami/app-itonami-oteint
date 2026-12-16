@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-oteint under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objAttributionActor = defineObject({
   apiName: "AttributionActor",
   displayName: "Attribution Actor",
   pluralDisplayName: "Attribution Actors",
-  description: "An entity (person, account, or host) under attribution scrutiny by the Oteintosama activity loop.",
+  description: "An entity (person, account, or host) under system-dynamics attribution monitoring.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,109 +136,18 @@ export const objAttributionActor = defineObject({
     entityId: str(),
     displayName: str(),
     actorType: str(),
-    firstSeen: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSuspicionStock = defineObject({
-  apiName: "SuspicionStock",
-  displayName: "Suspicion Stock",
-  pluralDisplayName: "Suspicion Stocks",
-  description: "Central stock representing accumulated suspicion for an actor, driven by inflow and decay flows.",
-  primaryKeyPropertyApiName: "stockId",
-  titlePropertyApiName: "stockId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    stockId: str(),
-    currentLevel: dbl(),
-    inflowRate: dbl(),
-    decayRate: dbl(),
-    lastUpdated: ts(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEvidenceRecord = defineObject({
-  apiName: "EvidenceRecord",
-  displayName: "Evidence Record",
-  pluralDisplayName: "Evidence Records",
-  description: "A weighted, decaying evidence fragment supporting attribution of an actor.",
-  primaryKeyPropertyApiName: "evidenceId",
-  titlePropertyApiName: "evidenceId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    evidenceId: str(),
-    sourceType: str(),
-    weight: dbl(),
-    halfLifeTicks: int(),
-    capturedAt: ts(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTtpProfile = defineObject({
-  apiName: "TtpProfile",
-  displayName: "TTP Profile",
-  pluralDisplayName: "TTP Profiles",
-  description: "A known threat-actor behavior profile used for coherence matching against observed activity.",
-  primaryKeyPropertyApiName: "profileId",
-  titlePropertyApiName: "profileId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    profileId: str(),
-    profileName: str(),
-    techniqueCount: int(),
-    confidenceBand: str(),
-    lastReviewed: ts(),
-    evidenceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGovernorVerdict = defineObject({
-  apiName: "GovernorVerdict",
-  displayName: "Governor Verdict",
-  pluralDisplayName: "Governor Verdicts",
-  description: "A judgment record produced by the separate Governor lineage; the sun observes, the governor judges.",
-  primaryKeyPropertyApiName: "verdictId",
-  titlePropertyApiName: "verdictId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    verdictId: str(),
-    verdictOutcome: str(),
-    governorId: str(),
-    issuedAt: ts(),
-    isFinal: bool(),
-    entityId: str(),
+    suspicionLevel: dbl(),
+    evidenceWeight: dbl(),
+    coherenceScore: dbl(),
+    exposureCost: dbl(),
     charterId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,50 +157,164 @@ export const objCharterRecord = defineObject({
   apiName: "CharterRecord",
   displayName: "Charter Record",
   pluralDisplayName: "Charter Records",
-  description: "A governance charter defining the scope, mandate, and constraints for an attribution operation.",
+  description: "A governance charter mandating attribution activity for a scope of actors.",
   primaryKeyPropertyApiName: "charterId",
   titlePropertyApiName: "charterId",
   implementsInterfaces: interfaceMapping,
   properties: {
     charterId: str(),
+    charterTitle: str(),
     mandateScope: str(),
-    maxTickBudget: int(),
-    isActive: bool(),
     issuedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkActorSuspicionStock = defineLink({
-  apiName: "actorSuspicionStock",
+export const objEvidenceRecord = defineObject({
+  apiName: "EvidenceRecord",
+  displayName: "Evidence Record",
+  pluralDisplayName: "Evidence Records",
+  description: "A single piece of evidence contributing to the suspicion stock of an actor.",
+  primaryKeyPropertyApiName: "evidenceId",
+  titlePropertyApiName: "evidenceId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    evidenceId: str(),
+    sourceType: str(),
+    weight: dbl(),
+    decayRate: dbl(),
+    recordedAt: ts(),
+    isVerified: bool(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGovernorVerdict = defineObject({
+  apiName: "GovernorVerdict",
+  displayName: "Governor Verdict",
+  pluralDisplayName: "Governor Verdicts",
+  description: "A judgment issued by the Governor lineage on an attribution actor.",
+  primaryKeyPropertyApiName: "verdictId",
+  titlePropertyApiName: "verdictId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    verdictId: str(),
+    verdictOutcome: str(),
+    confidenceLevel: dbl(),
+    rationale: str(),
+    issuedAt: ts(),
+    isFinal: bool(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objTtpProfile = defineObject({
+  apiName: "TtpProfile",
+  displayName: "TTP Profile",
+  pluralDisplayName: "TTP Profiles",
+  description: "A known threat actor tactic-technique-procedure profile used for coherence matching.",
+  primaryKeyPropertyApiName: "profileId",
+  titlePropertyApiName: "profileId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    profileId: str(),
+    profileName: str(),
+    techniqueCount: int(),
+    lastUpdatedAt: ts(),
+    isBaseline: bool(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSuspicionStock = defineObject({
+  apiName: "SuspicionStock",
+  displayName: "Suspicion Stock",
+  pluralDisplayName: "Suspicion Stocks",
+  description: "A system-dynamics stock tracking the aggregate suspicion state of an actor over time.",
+  primaryKeyPropertyApiName: "stockId",
+  titlePropertyApiName: "stockId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    stockId: str(),
+    currentLevel: dbl(),
+    inflowRate: dbl(),
+    outflowRate: dbl(),
+    snapshotAt: ts(),
+    isThresholdBreached: bool(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorCharterLink = defineLink({
+  apiName: "actorCharterLink",
   one: {
-    object: objAttributionActor,
+    object: objCharterRecord,
     metadata: {
-      apiName: "suspicionStocks",
-      displayName: "suspicionStocks",
-      pluralDisplayName: "suspicionStocks",
+      apiName: "mandatedActors",
+      displayName: "mandatedActors",
+      pluralDisplayName: "mandatedActors",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSuspicionStock,
+    object: objAttributionActor,
     metadata: {
-      apiName: "attributedActor",
-      displayName: "attributedActor",
-      pluralDisplayName: "attributedActor",
+      apiName: "governingCharter",
+      displayName: "governingCharter",
+      pluralDisplayName: "governingCharter",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "charterId",
 });
 
-export const linkActorEvidenceRecord = defineLink({
-  apiName: "actorEvidenceRecord",
+export const linkActorEvidenceLink = defineLink({
+  apiName: "actorEvidenceLink",
   one: {
     object: objAttributionActor,
     metadata: {
@@ -269,86 +336,132 @@ export const linkActorEvidenceRecord = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEvidenceTtpProfile = defineLink({
-  apiName: "evidenceTtpProfile",
-  one: {
-    object: objEvidenceRecord,
-    metadata: {
-      apiName: "matchedTtpProfiles",
-      displayName: "matchedTtpProfiles",
-      pluralDisplayName: "matchedTtpProfiles",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objTtpProfile,
-    metadata: {
-      apiName: "supportingEvidence",
-      displayName: "supportingEvidence",
-      pluralDisplayName: "supportingEvidence",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "evidenceId",
-});
-
-export const linkActorGovernorVerdict = defineLink({
-  apiName: "actorGovernorVerdict",
+export const linkActorVerdictLink = defineLink({
+  apiName: "actorVerdictLink",
   one: {
     object: objAttributionActor,
     metadata: {
-      apiName: "governorVerdicts",
-      displayName: "governorVerdicts",
-      pluralDisplayName: "governorVerdicts",
+      apiName: "verdicts",
+      displayName: "verdicts",
+      pluralDisplayName: "verdicts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGovernorVerdict,
     metadata: {
-      apiName: "attributedActor",
-      displayName: "attributedActor",
-      pluralDisplayName: "attributedActor",
+      apiName: "judgedActor",
+      displayName: "judgedActor",
+      pluralDisplayName: "judgedActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCharterGovernorVerdict = defineLink({
-  apiName: "charterGovernorVerdict",
+export const linkActorTtpLink = defineLink({
+  apiName: "actorTtpLink",
   one: {
-    object: objCharterRecord,
+    object: objAttributionActor,
     metadata: {
-      apiName: "governorVerdicts",
-      displayName: "governorVerdicts",
-      pluralDisplayName: "governorVerdicts",
+      apiName: "matchedProfiles",
+      displayName: "matchedProfiles",
+      pluralDisplayName: "matchedProfiles",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernorVerdict,
+    object: objTtpProfile,
     metadata: {
-      apiName: "governingCharter",
-      displayName: "governingCharter",
-      pluralDisplayName: "governingCharter",
+      apiName: "matchedActor",
+      displayName: "matchedActor",
+      pluralDisplayName: "matchedActor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "charterId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionUpdateSuspicionLevel = defineCreateObjectAction({
-  objectType: objSuspicionStock,
-  apiName: "update-suspicion-level",
-  displayName: "Update Suspicion Level",
-  description: "Recalculates the suspicion stock level by applying inflow and decay flows for the current tick.",
+export const linkActorStockLink = defineLink({
+  apiName: "actorStockLink",
+  one: {
+    object: objAttributionActor,
+    metadata: {
+      apiName: "suspicionStocks",
+      displayName: "suspicionStocks",
+      pluralDisplayName: "suspicionStocks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSuspicionStock,
+    metadata: {
+      apiName: "trackedActor",
+      displayName: "trackedActor",
+      pluralDisplayName: "trackedActor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "oteintAttributionToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "oteintAttributionGovernedRecords",
+      displayName: "oteintAttributionGovernedRecords",
+      pluralDisplayName: "oteintAttributionGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAttributionActor,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "oteintAttributionToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "oteintAttributionDomainItems",
+      displayName: "oteintAttributionDomainItems",
+      pluralDisplayName: "oteintAttributionDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAttributionActor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionActivateCharter = defineCreateObjectAction({
+  objectType: objCharterRecord,
+  apiName: "activate-charter",
+  displayName: "Activate Charter",
+  description: "Activates a charter record, enabling attribution monitoring for its mandated scope.",
   status: "active",
   parameterConfiguration: {
-    stockId: reqStr(),
-    currentLevel: reqDbl(),
-    inflowRate: reqDbl(),
-    decayRate: reqDbl(),
+    charterId: reqStr(),
+    charterTitle: reqStr(),
+    mandateScope: reqStr(),
+    issuedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,13 +474,13 @@ export const actionAddEvidenceRecord = defineCreateObjectAction({
   objectType: objEvidenceRecord,
   apiName: "add-evidence-record",
   displayName: "Add Evidence Record",
-  description: "Appends a new weighted evidence fragment to the attribution record for an actor.",
+  description: "Records a new evidence item with initial weight and decay parameters.",
   status: "active",
   parameterConfiguration: {
     evidenceId: reqStr(),
     sourceType: reqStr(),
     weight: reqDbl(),
-    halfLifeTicks: reqInt(),
+    decayRate: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,32 +493,13 @@ export const actionIssueGovernorVerdict = defineCreateObjectAction({
   objectType: objGovernorVerdict,
   apiName: "issue-governor-verdict",
   displayName: "Issue Governor Verdict",
-  description: "Produces a governor judgment record based on accumulated stocks and evidence for an actor.",
+  description: "Issues a Governor judgment on an attribution actor with outcome and confidence.",
   status: "active",
   parameterConfiguration: {
     verdictId: reqStr(),
     verdictOutcome: reqStr(),
-    governorId: reqStr(),
-    issuedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateCharter = defineCreateObjectAction({
-  objectType: objCharterRecord,
-  apiName: "activate-charter",
-  displayName: "Activate Charter",
-  description: "Activates a governance charter to begin or resume an attribution simulation loop.",
-  status: "active",
-  parameterConfiguration: {
-    charterId: reqStr(),
-    mandateScope: reqStr(),
-    maxTickBudget: reqInt(),
-    isActive: reqBool(),
+    confidenceLevel: reqDbl(),
+    rationale: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +512,32 @@ export const actionMatchTtpProfile = defineCreateObjectAction({
   objectType: objTtpProfile,
   apiName: "match-ttp-profile",
   displayName: "Match TTP Profile",
-  description: "Evaluates coherence between observed actor activity and a known TTP profile.",
+  description: "Initiates coherence matching of an actor against a TTP profile.",
   status: "active",
   parameterConfiguration: {
     profileId: reqStr(),
     profileName: reqStr(),
     techniqueCount: reqInt(),
-    confidenceBand: reqStr(),
+    lastUpdatedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateSuspicionLevel = defineCreateObjectAction({
+  objectType: objSuspicionStock,
+  apiName: "update-suspicion-level",
+  displayName: "Update Suspicion Level",
+  description: "Applies inflow or outflow to the suspicion stock and recalculates the level.",
+  status: "active",
+  parameterConfiguration: {
+    stockId: reqStr(),
+    currentLevel: reqDbl(),
+    inflowRate: reqDbl(),
+    outflowRate: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

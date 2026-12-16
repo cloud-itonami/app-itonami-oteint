@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AttributionActor } from './AttributionActor.js';
-import type { TtpProfile } from './TtpProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,14 +17,18 @@ import type {
 
 export namespace EvidenceRecord {
   export type PropertyKeys =
-    | 'capturedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'decayRate'
     | 'egressPermitted'
     | 'entityId'
     | 'evidenceId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'halfLifeTicks'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'sourceType'
     | 'updatedAt'
     | 'validationDigest'
@@ -33,22 +36,27 @@ export namespace EvidenceRecord {
 
   export interface Links {
     readonly attributedActor: $SingleLinkAccessor<AttributionActor>;
-    readonly matchedTtpProfiles: TtpProfile.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecayRate'
+     */
+    readonly decayRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +90,27 @@ export namespace EvidenceRecord {
     /**
      *   property status: active
      *
-     *   display name: 'HalfLifeTicks'
+     *   display name: 'IsVerified'
      */
-    readonly halfLifeTicks: $PropType['integer'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +165,7 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
     strictProps: EvidenceRecord.StrictProps;
     requiredProps: 'evidenceId';
     apiName: 'EvidenceRecord';
-    description: 'A weighted, decaying evidence fragment supporting attribution of an actor.';
+    description: 'A single piece of evidence contributing to the suspicion stock of an actor.';
     displayName: 'Evidence Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +174,13 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       attributedActor: $ObjectMetadata.Link<AttributionActor, false>;
-      matchedTtpProfiles: $ObjectMetadata.Link<TtpProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'evidenceId';
@@ -164,15 +189,21 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecayRate'
+       */
+      decayRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +237,27 @@ export interface EvidenceRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HalfLifeTicks'
+       *   display name: 'IsVerified'
        */
-      halfLifeTicks: $PropertyDef<'integer', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

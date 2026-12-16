@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-oteint")
   (:iri-base "https://itonami.cloud/ns/oteint-attribution#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :oteint-attribution/AttributionActor
     (:extends [:kotoba/Resource])
-    (:implements [:oteint-attribution/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :oteint-attribution/entityId)
-    (:required [:oteint-attribution/entityId :oteint-attribution/displayName :oteint-attribution/actorType :oteint-attribution/firstSeen :oteint-attribution/isActive])
-    (:invariant "The sun observes and records; it never judges. Observation and judgment are always separate lineages.")
-    (:meaning "Establishes the all-seeing-sun identity and panoptic observation mandate for the attribution loop."))
-
-  (class :oteint-attribution/SuspicionStock
-    (:extends [:kotoba/Resource])
-    (:implements [:oteint-attribution/DomainGovernedArtifact])
-    (:primary-key :oteint-attribution/stockId)
-    (:required [:oteint-attribution/stockId :oteint-attribution/currentLevel :oteint-attribution/inflowRate :oteint-attribution/decayRate :oteint-attribution/lastUpdated :oteint-attribution/entityId])
-    (:invariant "Suspicion converges through feedback loops across ticks; no single rule may fire attribution.")
-    (:meaning "Models the stocks and flows governing suspicion accumulation and decay per actor."))
-
-  (class :oteint-attribution/EvidenceRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:oteint-attribution/DomainGovernedArtifact])
-    (:primary-key :oteint-attribution/evidenceId)
-    (:required [:oteint-attribution/evidenceId :oteint-attribution/sourceType :oteint-attribution/weight :oteint-attribution/halfLifeTicks :oteint-attribution/capturedAt :oteint-attribution/entityId])
-    (:invariant "Evidence weight must decay; no evidence record may persist indefinitely without revalidation.")
-    (:meaning "Manages weighted evidence with exponential half-life decay to prevent stale signals from driving attribution."))
-
-  (class :oteint-attribution/TtpProfile
-    (:extends [:kotoba/Resource])
-    (:implements [:oteint-attribution/DomainGovernedArtifact])
-    (:primary-key :oteint-attribution/profileId)
-    (:required [:oteint-attribution/profileId :oteint-attribution/profileName :oteint-attribution/techniqueCount :oteint-attribution/confidenceBand :oteint-attribution/lastReviewed :oteint-attribution/evidenceId])
-    (:invariant "No governor verdict may be issued by the same lineage that produced the observation data.")
-    (:meaning "Enforces the architectural separation between the observation plane (Oteint) and the judgment plane (Governor)."))
-
-  (class :oteint-attribution/GovernorVerdict
-    (:extends [:kotoba/Resource])
-    (:implements [:oteint-attribution/DomainGovernedArtifact])
-    (:primary-key :oteint-attribution/verdictId)
-    (:required [:oteint-attribution/verdictId :oteint-attribution/verdictOutcome :oteint-attribution/governorId :oteint-attribution/issuedAt :oteint-attribution/isFinal :oteint-attribution/entityId :oteint-attribution/charterId])
-    (:invariant "No attribution loop may exceed its charter's maxTickBudget without explicit charter renewal.")
-    (:meaning "Defines the scope, constraints, and tick budget under which an attribution operation may run."))
+    (:required [:oteint-attribution/entityId :oteint-attribution/displayName :oteint-attribution/actorType :oteint-attribution/suspicionLevel :oteint-attribution/evidenceWeight :oteint-attribution/coherenceScore :oteint-attribution/exposureCost :oteint-attribution/charterId])
+    (:invariant "The kernel must never issue judgments; it only observes and records state transitions.")
+    (:meaning "Pure system-dynamics kernel that computes stock flows and feedback loops without side effects."))
 
   (class :oteint-attribution/CharterRecord
     (:extends [:kotoba/Resource])
-    (:implements [:oteint-attribution/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :oteint-attribution/charterId)
-    (:required [:oteint-attribution/charterId :oteint-attribution/mandateScope :oteint-attribution/maxTickBudget :oteint-attribution/isActive :oteint-attribution/issuedAt])
+    (:required [:oteint-attribution/charterId :oteint-attribution/charterTitle :oteint-attribution/mandateScope :oteint-attribution/issuedAt :oteint-attribution/isActive])
+    (:invariant "The Governor must be a distinct lineage from the observation kernel — no shared mutation authority.")
+    (:meaning "Separate governance lineage that judges attribution outcomes based on kernel state."))
+
+  (class :oteint-attribution/EvidenceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oteint-attribution/evidenceId)
+    (:required [:oteint-attribution/evidenceId :oteint-attribution/sourceType :oteint-attribution/weight :oteint-attribution/decayRate :oteint-attribution/recordedAt :oteint-attribution/isVerified :oteint-attribution/entityId])
+    (:invariant "Stock levels must remain bounded in [0.0, 1.0] and flows must be non-negative per tick.")
+    (:meaning "System-dynamics model governing inflow, outflow, and threshold behavior of the suspicion stock."))
+
+  (class :oteint-attribution/GovernorVerdict
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oteint-attribution/verdictId)
+    (:required [:oteint-attribution/verdictId :oteint-attribution/verdictOutcome :oteint-attribution/confidenceLevel :oteint-attribution/rationale :oteint-attribution/issuedAt :oteint-attribution/isFinal :oteint-attribution/entityId])
+    (:invariant "A charter cannot transition to active state without a valid validation digest.")
+    (:meaning "Validation gate that binds charter admission to execution mode via digest."))
+
+  (class :oteint-attribution/TtpProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oteint-attribution/profileId)
+    (:required [:oteint-attribution/profileId :oteint-attribution/profileName :oteint-attribution/techniqueCount :oteint-attribution/lastUpdatedAt :oteint-attribution/isBaseline :oteint-attribution/entityId])
+    (:invariant "Evidence weight must monotonically decay toward zero; no evidence can gain weight after recording.")
+    (:meaning "Time-decay model for evidence weight ensuring stale evidence loses influence."))
+
+  (class :oteint-attribution/SuspicionStock
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oteint-attribution/stockId)
+    (:required [:oteint-attribution/stockId :oteint-attribution/currentLevel :oteint-attribution/inflowRate :oteint-attribution/outflowRate :oteint-attribution/snapshotAt :oteint-attribution/isThresholdBreached :oteint-attribution/entityId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A governance charter defining the scope, mandate, and constraints for an attribution operation."))
+    (:meaning "A system-dynamics stock tracking the aggregate suspicion state of an actor over time."))
 
-  (relation :oteint-attribution/actorSuspicionStock
-    (:from :oteint-attribution/AttributionActor)
-    (:to :oteint-attribution/SuspicionStock)
-    (:foreign-key :oteint-attribution/entityId))
+  (relation :oteint-attribution/actorCharterLink
+    (:from :oteint-attribution/CharterRecord)
+    (:to :oteint-attribution/AttributionActor)
+    (:foreign-key :oteint-attribution/charterId))
 
-  (relation :oteint-attribution/actorEvidenceRecord
+  (relation :oteint-attribution/actorEvidenceLink
     (:from :oteint-attribution/AttributionActor)
     (:to :oteint-attribution/EvidenceRecord)
     (:foreign-key :oteint-attribution/entityId))
 
-  (relation :oteint-attribution/evidenceTtpProfile
-    (:from :oteint-attribution/EvidenceRecord)
-    (:to :oteint-attribution/TtpProfile)
-    (:foreign-key :oteint-attribution/evidenceId))
-
-  (relation :oteint-attribution/actorGovernorVerdict
+  (relation :oteint-attribution/actorVerdictLink
     (:from :oteint-attribution/AttributionActor)
     (:to :oteint-attribution/GovernorVerdict)
     (:foreign-key :oteint-attribution/entityId))
 
-  (relation :oteint-attribution/charterGovernorVerdict
-    (:from :oteint-attribution/CharterRecord)
-    (:to :oteint-attribution/GovernorVerdict)
-    (:foreign-key :oteint-attribution/charterId))
+  (relation :oteint-attribution/actorTtpLink
+    (:from :oteint-attribution/AttributionActor)
+    (:to :oteint-attribution/TtpProfile)
+    (:foreign-key :oteint-attribution/entityId))
 
-  (action :oteint-attribution/update-suspicion-level
-    (:target :oteint-attribution/SuspicionStock)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Recalculates the suspicion stock level by applying inflow and decay flows for the current tick."))
+  (relation :oteint-attribution/actorStockLink
+    (:from :oteint-attribution/AttributionActor)
+    (:to :oteint-attribution/SuspicionStock)
+    (:foreign-key :oteint-attribution/entityId))
 
-  (action :oteint-attribution/add-evidence-record
-    (:target :oteint-attribution/EvidenceRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Appends a new weighted evidence fragment to the attribution record for an actor."))
+  (cross-relation :oteint-attribution/oteintAttributionToRepositoryAnchor
+    (:from :oteint-attribution/AttributionActor)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :oteint-attribution/repositoryAnchorId))
 
-  (action :oteint-attribution/issue-governor-verdict
-    (:target :oteint-attribution/GovernorVerdict)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Produces a governor judgment record based on accumulated stocks and evidence for an actor."))
+  (cross-relation :oteint-attribution/oteintAttributionToCanonicalParent
+    (:from :oteint-attribution/AttributionActor)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :oteint-attribution/canonicalTargetId))
 
   (action :oteint-attribution/activate-charter
     (:target :oteint-attribution/CharterRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activates a governance charter to begin or resume an attribution simulation loop."))
+    (:meaning "Activates a charter record, enabling attribution monitoring for its mandated scope."))
+
+  (action :oteint-attribution/add-evidence-record
+    (:target :oteint-attribution/EvidenceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new evidence item with initial weight and decay parameters."))
+
+  (action :oteint-attribution/issue-governor-verdict
+    (:target :oteint-attribution/GovernorVerdict)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a Governor judgment on an attribution actor with outcome and confidence."))
 
   (action :oteint-attribution/match-ttp-profile
     (:target :oteint-attribution/TtpProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluates coherence between observed actor activity and a known TTP profile."))
+    (:meaning "Initiates coherence matching of an actor against a TTP profile."))
+
+  (action :oteint-attribution/update-suspicion-level
+    (:target :oteint-attribution/SuspicionStock)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies inflow or outflow to the suspicion stock and recalculates the level."))
 
 )
