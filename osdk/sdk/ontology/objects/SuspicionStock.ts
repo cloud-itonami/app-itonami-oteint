@@ -17,24 +17,34 @@ import type {
 
 export namespace SuspicionStock {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currentLevel'
-    | 'decayRate'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'inflowRate'
-    | 'lastUpdated'
+    | 'isThresholdBreached'
+    | 'ontologyVerificationState'
+    | 'outflowRate'
+    | 'repositoryAnchorId'
+    | 'snapshotAt'
     | 'stockId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly attributedActor: $SingleLinkAccessor<AttributionActor>;
+    readonly trackedActor: $SingleLinkAccessor<AttributionActor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,12 +57,6 @@ export namespace SuspicionStock {
      *   display name: 'CurrentLevel'
      */
     readonly currentLevel: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecayRate'
-     */
-    readonly decayRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +90,33 @@ export namespace SuspicionStock {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'IsThresholdBreached'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly isThresholdBreached: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OutflowRate'
+     */
+    readonly outflowRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotAt'
+     */
+    readonly snapshotAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface SuspicionStock extends $ObjectTypeDefinition {
     strictProps: SuspicionStock.StrictProps;
     requiredProps: 'stockId';
     apiName: 'SuspicionStock';
-    description: 'Central stock representing accumulated suspicion for an actor, driven by inflow and decay flows.';
+    description: 'A system-dynamics stock tracking the aggregate suspicion state of an actor over time.';
     displayName: 'Suspicion Stock';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface SuspicionStock extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attributedActor: $ObjectMetadata.Link<AttributionActor, false>;
+      trackedActor: $ObjectMetadata.Link<AttributionActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'stockId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,12 +204,6 @@ export interface SuspicionStock extends $ObjectTypeDefinition {
        *   display name: 'CurrentLevel'
        */
       currentLevel: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecayRate'
-       */
-      decayRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +237,33 @@ export interface SuspicionStock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'IsThresholdBreached'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isThresholdBreached: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OutflowRate'
+       */
+      outflowRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotAt'
+       */
+      snapshotAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

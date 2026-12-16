@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueGovernorVerdict {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    charterId: {
-      displayName: 'CharterId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    confidenceLevel: {
+      displayName: 'ConfidenceLevel';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,12 +53,6 @@ export namespace issueGovernorVerdict {
       nullable: false;
       type: 'string';
     };
-    governorId: {
-      displayName: 'GovernorId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     isFinal: {
       displayName: 'IsFinal';
       multiplicity: false;
@@ -62,8 +62,26 @@ export namespace issueGovernorVerdict {
     issuedAt: {
       displayName: 'IssuedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rationale: {
+      displayName: 'Rationale';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,12 @@ export namespace issueGovernorVerdict {
   };
 
   /**
-   * Produces a governor judgment record based on accumulated stocks and evidence for an actor.
+   * Issues a Governor judgment on an attribution actor with outcome and confidence.
    */
   export interface Params {
-    readonly charterId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceLevel: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,11 +127,15 @@ export namespace issueGovernorVerdict {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorId: ActionParam.PrimitiveType<'string'>;
-
     readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rationale: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace issueGovernorVerdict {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produces a governor judgment record based on accumulated stocks and evidence for an actor.
+     * Issues a Governor judgment on an attribution actor with outcome and confidence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueGovernorVerdict.Params,
@@ -140,21 +164,24 @@ export namespace issueGovernorVerdict {
 }
 
 /**
- * Produces a governor judgment record based on accumulated stocks and evidence for an actor.
+ * Issues a Governor judgment on an attribution actor with outcome and confidence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [charterId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} confidenceLevel
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} governorId
  * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} rationale
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} verdictId
@@ -163,7 +190,7 @@ export namespace issueGovernorVerdict {
 export interface issueGovernorVerdict extends ActionDefinition<issueGovernorVerdict.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueGovernorVerdict';
-    description: 'Produces a governor judgment record based on accumulated stocks and evidence for an actor.';
+    description: 'Issues a Governor judgment on an attribution actor with outcome and confidence.';
     displayName: 'Issue Governor Verdict';
     modifiedEntities: {
       GovernorVerdict: {

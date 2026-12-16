@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AttributionActor } from './AttributionActor.js';
-import type { CharterRecord } from './CharterRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +17,40 @@ import type {
 
 export namespace GovernorVerdict {
   export type PropertyKeys =
-    | 'charterId'
+    | 'canonicalTargetId'
+    | 'confidenceLevel'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorId'
     | 'isFinal'
     | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'rationale'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'verdictId'
     | 'verdictOutcome';
 
   export interface Links {
-    readonly attributedActor: $SingleLinkAccessor<AttributionActor>;
-    readonly governingCharter: $SingleLinkAccessor<CharterRecord>;
+    readonly judgedActor: $SingleLinkAccessor<AttributionActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CharterId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceLevel'
+     */
+    readonly confidenceLevel: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -77,12 +84,6 @@ export namespace GovernorVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorId'
-     */
-    readonly governorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsFinal'
      */
     readonly isFinal: $PropType['boolean'] | undefined;
@@ -92,6 +93,24 @@ export namespace GovernorVerdict {
      *   display name: 'IssuedAt'
      */
     readonly issuedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Rationale'
+     */
+    readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +165,7 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
     strictProps: GovernorVerdict.StrictProps;
     requiredProps: 'verdictId';
     apiName: 'GovernorVerdict';
-    description: 'A judgment record produced by the separate Governor lineage; the sun observes, the governor judges.';
+    description: 'A judgment issued by the Governor lineage on an attribution actor.';
     displayName: 'Governor Verdict';
     icon: {
       type: 'blueprint';
@@ -155,14 +174,13 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attributedActor: $ObjectMetadata.Link<AttributionActor, false>;
-      governingCharter: $ObjectMetadata.Link<CharterRecord, false>;
+      judgedActor: $ObjectMetadata.Link<AttributionActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'verdictId';
@@ -171,9 +189,15 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CharterId'
+       *   display name: 'CanonicalTargetId'
        */
-      charterId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceLevel'
+       */
+      confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,12 +231,6 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorId'
-       */
-      governorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsFinal'
        */
       isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -222,6 +240,24 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
        *   display name: 'IssuedAt'
        */
       issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Rationale'
+       */
+      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

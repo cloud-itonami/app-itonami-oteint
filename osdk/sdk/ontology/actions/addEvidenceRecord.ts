@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace addEvidenceRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    decayRate: {
+      displayName: 'DecayRate';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +59,29 @@ export namespace addEvidenceRecord {
       nullable: false;
       type: 'string';
     };
-    halfLifeTicks: {
-      displayName: 'HalfLifeTicks';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordedAt: {
+      displayName: 'RecordedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourceType: {
       displayName: 'SourceType';
@@ -86,12 +110,14 @@ export namespace addEvidenceRecord {
   };
 
   /**
-   * Appends a new weighted evidence fragment to the attribution record for an actor.
+   * Records a new evidence item with initial weight and decay parameters.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly decayRate: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,7 +129,13 @@ export namespace addEvidenceRecord {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly halfLifeTicks: ActionParam.PrimitiveType<'integer'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceType: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace addEvidenceRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new weighted evidence fragment to the attribution record for an actor.
+     * Records a new evidence item with initial weight and decay parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: addEvidenceRecord.Params,
@@ -132,20 +164,24 @@ export namespace addEvidenceRecord {
 }
 
 /**
- * Appends a new weighted evidence fragment to the attribution record for an actor.
+ * Records a new evidence item with initial weight and decay parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} decayRate
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} evidenceId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} halfLifeTicks
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace addEvidenceRecord {
 export interface addEvidenceRecord extends ActionDefinition<addEvidenceRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'addEvidenceRecord';
-    description: 'Appends a new weighted evidence fragment to the attribution record for an actor.';
+    description: 'Records a new evidence item with initial weight and decay parameters.';
     displayName: 'Add Evidence Record';
     modifiedEntities: {
       EvidenceRecord: {

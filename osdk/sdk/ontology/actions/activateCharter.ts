@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateCharter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     charterId: {
       displayName: 'CharterId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    charterTitle: {
+      displayName: 'CharterTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -44,13 +56,13 @@ export namespace activateCharter {
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     issuedAt: {
       displayName: 'IssuedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     mandateScope: {
@@ -59,11 +71,17 @@ export namespace activateCharter {
       nullable: false;
       type: 'string';
     };
-    maxTickBudget: {
-      displayName: 'MaxTickBudget';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +98,14 @@ export namespace activateCharter {
   };
 
   /**
-   * Activates a governance charter to begin or resume an attribution simulation loop.
+   * Activates a charter record, enabling attribution monitoring for its mandated scope.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly charterId: ActionParam.PrimitiveType<'string'>;
+
+    readonly charterTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,13 +115,15 @@ export namespace activateCharter {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly mandateScope: ActionParam.PrimitiveType<'string'>;
 
-    readonly maxTickBudget: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace activateCharter {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activates a governance charter to begin or resume an attribution simulation loop.
+     * Activates a charter record, enabling attribution monitoring for its mandated scope.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateCharter.Params,
@@ -124,28 +148,31 @@ export namespace activateCharter {
 }
 
 /**
- * Activates a governance charter to begin or resume an attribution simulation loop.
+ * Activates a charter record, enabling attribution monitoring for its mandated scope.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} charterId
+ * @param {ActionParam.PrimitiveType<"string">} charterTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
  * @param {ActionParam.PrimitiveType<"string">} mandateScope
- * @param {ActionParam.PrimitiveType<"integer">} maxTickBudget
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateCharter extends ActionDefinition<activateCharter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateCharter';
-    description: 'Activates a governance charter to begin or resume an attribution simulation loop.';
+    description: 'Activates a charter record, enabling attribution monitoring for its mandated scope.';
     displayName: 'Activate Charter';
     modifiedEntities: {
       CharterRecord: {

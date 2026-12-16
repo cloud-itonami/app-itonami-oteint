@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorVerdict } from './GovernorVerdict.js';
+import type { AttributionActor } from './AttributionActor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,7 +17,9 @@ import type {
 
 export namespace CharterRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'charterId'
+    | 'charterTitle'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
@@ -25,21 +27,34 @@ export namespace CharterRecord {
     | 'isActive'
     | 'issuedAt'
     | 'mandateScope'
-    | 'maxTickBudget'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governorVerdicts: GovernorVerdict.ObjectSet;
+    readonly mandatedActors: AttributionActor.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CharterId'
      */
     readonly charterId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'CharterTitle'
+     */
+    readonly charterTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +100,15 @@ export namespace CharterRecord {
     /**
      *   property status: active
      *
-     *   display name: 'MaxTickBudget'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxTickBudget: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface CharterRecord extends $ObjectTypeDefinition {
     strictProps: CharterRecord.StrictProps;
     requiredProps: 'charterId';
     apiName: 'CharterRecord';
-    description: 'A governance charter defining the scope, mandate, and constraints for an attribution operation.';
+    description: 'A governance charter mandating attribution activity for a scope of actors.';
     displayName: 'Charter Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface CharterRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governorVerdicts: $ObjectMetadata.Link<GovernorVerdict, true>;
+      mandatedActors: $ObjectMetadata.Link<AttributionActor, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'charterId';
@@ -154,9 +175,21 @@ export interface CharterRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CharterId'
        */
       charterId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CharterTitle'
+       */
+      charterTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +235,15 @@ export interface CharterRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxTickBudget'
+       *   display name: 'OntologyVerificationState'
        */
-      maxTickBudget: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

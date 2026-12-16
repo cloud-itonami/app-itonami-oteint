@@ -14,7 +14,9 @@ export {
   AttributionActor,
   CharterRecord,
   EvidenceRecord,
+  RepositoryAnchor,
   GovernorVerdict,
+  SekaiShushuDomain,
   SuspicionStock,
   TtpProfile,
 } from './ontology/objects.js';
